@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta property="og:title" content="Order Tracker" />
     <meta property="og:description" content="Ứng dụng theo dõi đơn hàng tập trung qua Telegram, Zalo và Partner API" />
-    <meta property="og:image" content="https://app.dev8084.io.vn/static/landing.png" />
-    <meta property="og:url" content="https://app.dev8084.io.vn/" />
+    <meta property="og:image" content="https://tracking.dev8084.io.vn/static/landing.png" />
+    <meta property="og:url" content="https://tracking.dev8084.io.vn/" />
     <meta property="og:type" content="website" />
     <title>{{ title + ' · ' if title else '' }}Order Tracker</title>
     <meta name="theme-color" content="#4f46e5" id="v2-meta-theme-color">
@@ -24,14 +24,16 @@
     (() => {
         try {
             const saved = localStorage.getItem('v2_theme');
-            const theme = saved === 'dark' ? 'dark' : 'light';
+            const theme = (saved === 'dark' || saved === 'light')
+                ? saved
+                : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
             document.documentElement.setAttribute('data-theme', theme);
             const metaTc = document.getElementById('v2-meta-theme-color');
             if (metaTc) metaTc.setAttribute('content', theme === 'dark' ? '#0b0f17' : '#4f46e5');
         } catch (_) {}
     })();
     </script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='v2.css', v='15') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='v2.css', v='17') }}">
     {% block head_extra %}{% endblock %}
 </head>
 <body class="{{ body_class | default('') }}">
@@ -334,7 +336,7 @@
         <span class="v2-support-fab-tip" aria-hidden="true">Hỗ trợ Telegram</span>
     </a>
 
-    <script src="{{ url_for('static', filename='v2.js', v='14') }}" defer></script>
+    <script src="{{ url_for('static', filename='v2.js', v='16') }}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

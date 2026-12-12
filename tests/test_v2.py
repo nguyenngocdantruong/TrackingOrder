@@ -796,6 +796,71 @@ class PrimaryUIAndPartnerAPITests(unittest.TestCase):
                 self.assertEqual(lo_res.status_code, 200)
                 mock_rev.assert_called_once_with('u-v2', desk_hash)
 
+    def test_dashboard_bulk_edit_address_and_delete(self):
+        self.user.addresses = [
+            {'id': 'addr_home', 'name': 'Nhà riêng', 'detail': '123 Đường A', 'note': '', 'isDefault': True},
+            {'id': 'addr_office', 'name': 'Văn phòng', 'detail': '456 Đường B', 'note': '', 'isDefault': False},
+        ]
+        self.login_session()
+
+        trk_1 = {**self.sample_tracking, 'id': 'trk-1', 'userId': 'u-v2'}
+        trk_2 = {**self.sample_tracking, 'id': 'trk-2', 'userId': 'u-v2', 'trackingNumber': 'LEX999999'}
+        trk_other = {**self.sample_tracking, 'id': 'trk-other', 'userId': 'someone-else'}
+        by_id = {'trk-1': trk_1, 'trk-2': trk_2, 'trk-other': trk_other}
+
+        with patch('app.v2.routes.TrackingsRepo.get_user_trackings', return_value=[trk_1, trk_2]):
+            dash_html = self.client.get('/dashboard').get_data(as_text=True)
+            self.assertIn('id="v2-bulk-bar"', dash_html)
+            self.assertIn('id="v2-bulk-address-dialog"', dash_html)
+            self.assertIn('id="v2-bulk-delete-dialog"', dash_html)
+            self.assertIn('data-select-id="trk-1"', dash_html)
+            self.assertIn('data-select-id="trk-2"', dash_html)
+
+        # Bulk update address: updates owned items and ignores other user's item
+        with patch('app.v2.routes.TrackingsRepo.get_by_id', side_effect=lambda tid: by_id.get(tid)), \
+             patch('app.v2.routes.TrackingsRepo.update') as mock_upd:
+            res = self.client.post(
+                '/tracking/bulk/address',
+                data={'tracking_ids': ['trk-1', 'trk-2', 'trk-other', 'trk-1'], 'address_id': 'addr_office'},
+            )
+            self.assertEqual(res.status_code, 302)
+            self.assertTrue(res.headers['Location'].endswith('/dashboard'))
+            self.assertEqual(mock_upd.call_count, 2)
+            mock_upd.assert_any_call('trk-1', {'addressId': 'addr_office'})
+            mock_upd.assert_any_call('trk-2', {'addressId': 'addr_office'})
+
+        # Bulk clear address (address_id empty -> None)
+        with patch('app.v2.routes.TrackingsRepo.get_by_id', side_effect=lambda tid: by_id.get(tid)), \
+             patch('app.v2.routes.TrackingsRepo.update') as mock_upd:
+            res = self.client.post(
+                '/tracking/bulk/address',
+                data={'tracking_ids': ['trk-1'], 'address_id': ''},
+            )
+            self.assertEqual(res.status_code, 302)
+            mock_upd.assert_called_once_with('trk-1', {'addressId': None})
+
+        # Bulk update with invalid address id -> no updates
+        with patch('app.v2.routes.TrackingsRepo.get_by_id', side_effect=lambda tid: by_id.get(tid)), \
+             patch('app.v2.routes.TrackingsRepo.update') as mock_upd:
+            res = self.client.post(
+                '/tracking/bulk/address',
+                data={'tracking_ids': ['trk-1'], 'address_id': 'addr_nonexistent'},
+            )
+            self.assertEqual(res.status_code, 302)
+            mock_upd.assert_not_called()
+
+        # Bulk delete: deletes only owned items
+        with patch('app.v2.routes.TrackingsRepo.get_by_id', side_effect=lambda tid: by_id.get(tid)), \
+             patch('app.v2.routes.TrackingsRepo.delete') as mock_del:
+            res = self.client.post(
+                '/tracking/bulk/delete',
+                data={'tracking_ids': ['trk-1', 'trk-2', 'trk-other']},
+            )
+            self.assertEqual(res.status_code, 302)
+            self.assertEqual(mock_del.call_count, 2)
+            mock_del.assert_any_call('trk-1')
+            mock_del.assert_any_call('trk-2')
+
 
 if __name__ == '__main__':
     unittest.main()

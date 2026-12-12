@@ -256,6 +256,8 @@ def dashboard():
         or user_settings.get('zaloAccountId')
     )
 
+    bulk_form = FlaskForm()
+
     return render_template(
         'v2/tracking/dashboard.html',
         title='Bảng điều khiển',
@@ -271,6 +273,7 @@ def dashboard():
         address_counts=address_counts,
         unassigned_count=unassigned_count,
         initial_address_filter=initial_address_filter,
+        bulk_form=bulk_form,
     )
 
 
@@ -594,6 +597,92 @@ def delete(tracking_id):
         abort(403)
     TrackingsRepo.delete(tracking_id)
     flash('Vận đơn đã bị xóa.', 'success')
+    return redirect(url_for('v2.dashboard'))
+
+
+def _parse_bulk_tracking_ids() -> list[str]:
+    seen: set[str] = set()
+    ids: list[str] = []
+    for raw in request.form.getlist('tracking_ids'):
+        tid = (raw or '').strip()
+        if tid and tid not in seen:
+            seen.add(tid)
+            ids.append(tid)
+    return ids
+
+
+@v2_bp.route('/tracking/bulk/address', methods=['POST'])
+@v2_login_required
+def bulk_update_address():
+    form = FlaskForm()
+    if not form.validate_on_submit():
+        flash('Phiên làm việc đã hết hạn. Vui lòng thử lại.', 'warning')
+        return redirect(url_for('v2.dashboard'))
+
+    tracking_ids = _parse_bulk_tracking_ids()
+    if not tracking_ids:
+        flash('Vui lòng chọn ít nhất một vận đơn.', 'warning')
+        return redirect(url_for('v2.dashboard'))
+
+    raw_addr_id = (request.form.get('address_id') or '').strip()
+    selected_addr = None
+    selected_addr_id = None
+    if raw_addr_id:
+        selected_addr = (
+            current_user.get_address_by_id(raw_addr_id)
+            if hasattr(current_user, 'get_address_by_id')
+            else None
+        )
+        if not selected_addr:
+            flash('Địa chỉ nhận hàng không hợp lệ.', 'danger')
+            return redirect(url_for('v2.dashboard'))
+        selected_addr_id = selected_addr['id']
+
+    updated_count = 0
+    for tid in tracking_ids:
+        tracking = TrackingsRepo.get_by_id(tid)
+        if not tracking or tracking.get('userId') != current_user.id:
+            continue
+        TrackingsRepo.update(tid, {'addressId': selected_addr_id})
+        updated_count += 1
+
+    if updated_count > 0:
+        if selected_addr:
+            flash(f'Đã cập nhật địa chỉ "{selected_addr["name"]}" cho {updated_count} vận đơn.', 'success')
+        else:
+            flash(f'Đã gỡ địa chỉ nhận hàng khỏi {updated_count} vận đơn.', 'success')
+    else:
+        flash('Không có vận đơn hợp lệ nào được cập nhật.', 'warning')
+
+    return redirect(url_for('v2.dashboard'))
+
+
+@v2_bp.route('/tracking/bulk/delete', methods=['POST'])
+@v2_login_required
+def bulk_delete():
+    form = FlaskForm()
+    if not form.validate_on_submit():
+        flash('Phiên làm việc đã hết hạn. Vui lòng thử lại.', 'warning')
+        return redirect(url_for('v2.dashboard'))
+
+    tracking_ids = _parse_bulk_tracking_ids()
+    if not tracking_ids:
+        flash('Vui lòng chọn ít nhất một vận đơn.', 'warning')
+        return redirect(url_for('v2.dashboard'))
+
+    deleted_count = 0
+    for tid in tracking_ids:
+        tracking = TrackingsRepo.get_by_id(tid)
+        if not tracking or tracking.get('userId') != current_user.id:
+            continue
+        TrackingsRepo.delete(tid)
+        deleted_count += 1
+
+    if deleted_count > 0:
+        flash(f'Đã xóa {deleted_count} vận đơn khỏi danh sách.', 'success')
+    else:
+        flash('Không có vận đơn hợp lệ nào được xóa.', 'warning')
+
     return redirect(url_for('v2.dashboard'))
 
 

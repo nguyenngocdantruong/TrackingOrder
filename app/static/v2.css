@@ -754,6 +754,16 @@ html[data-theme="dark"] .v2-theme-moon {
   cursor: not-allowed;
 }
 
+@keyframes v2-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.v2-btn[aria-busy="true"] .v2-icon {
+  animation: v2-spin 750ms linear infinite;
+}
+
 .v2-btn-block {
   width: 100%;
 }
@@ -1113,19 +1123,18 @@ html[data-theme="dark"] .v2-theme-moon {
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  box-shadow: 0 10px 24px rgba(34, 158, 217, 0.34), 0 3px 8px rgba(0, 0, 0, 0.16);
-  transition: transform 180ms var(--v2-ease), background-color 180ms var(--v2-ease), box-shadow 180ms var(--v2-ease);
+  box-shadow: var(--v2-shadow-md);
+  transition: background-color 180ms var(--v2-ease), box-shadow 180ms var(--v2-ease);
 }
 
 .v2-support-fab:hover {
   background-color: #1b8cc2;
   color: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(34, 158, 217, 0.42), 0 4px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--v2-shadow-lg);
 }
 
 .v2-support-fab:active {
-  transform: translateY(0);
+  background-color: #1679a8;
 }
 
 .v2-support-fab-icon {
@@ -1441,14 +1450,6 @@ html[data-theme="dark"] .v2-theme-moon {
   font-weight: 600;
   color: var(--v2-muted);
   white-space: nowrap;
-}
-
-.v2-cadence-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--v2-success-dot);
-  flex-shrink: 0;
 }
 
 .v2-carrier-rows {
@@ -2198,6 +2199,128 @@ html[data-theme="dark"] .v2-theme-moon {
 
 .v2-table tbody tr:hover {
   background-color: var(--v2-surface-subtle);
+}
+
+.v2-table tbody tr[data-selected="true"] {
+  background-color: var(--v2-primary-tint);
+}
+
+/* Bulk Selection Bar & Checkboxes */
+.v2-bulk-select-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--v2-r-control);
+  border: 1px solid var(--v2-line);
+  background-color: var(--v2-surface);
+  color: var(--v2-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.v2-bulk-select-all-btn:hover {
+  background-color: var(--v2-surface-subtle);
+  border-color: var(--v2-field-border);
+}
+
+.v2-select-checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--v2-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.v2-parcel-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -11px -6px -11px -12px;
+  border-radius: var(--v2-r-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.v2-parcel-select-wrap:hover {
+  background-color: var(--v2-primary-tint);
+}
+
+.v2-parcel-item[data-selected="true"] {
+  border-color: var(--v2-primary);
+  box-shadow: 0 0 0 2px var(--v2-primary-tint), var(--v2-shadow-sm);
+}
+
+.v2-table-check-cell {
+  width: 48px;
+  padding-inline: 10px 6px !important;
+  text-align: center;
+}
+
+.v2-table-check-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px;
+  border-radius: var(--v2-r-sm);
+  cursor: pointer;
+}
+
+.v2-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background-color: var(--v2-surface);
+  border: 1px solid var(--v2-primary);
+  border-radius: var(--v2-r-md);
+  box-shadow: var(--v2-shadow-sm);
+}
+
+.v2-bulk-bar[hidden] {
+  display: none;
+}
+
+.v2-bulk-bar-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--v2-ink);
+}
+
+.v2-bulk-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-bulk-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding-inline: 8px;
+  border-radius: var(--v2-r-sm);
+  background-color: var(--v2-primary-tint);
+  color: var(--v2-primary-active);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Empty State */
