@@ -5,7 +5,7 @@
   "windows": ["main", "quick-add"],
   "remote": {
     "urls": [
-      "https://app.dev8084.io.vn/*",
+      "https://app.dantruong.cv/*",
       "http://127.0.0.1:8084/*",
       "http://localhost:8084/*",
       "http://127.0.0.1:5000/*",

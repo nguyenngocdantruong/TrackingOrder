@@ -14,7 +14,7 @@ use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 use tokio::sync::Notify;
 
-const DEFAULT_SERVER_URL: &str = "https://app.dev8084.io.vn";
+const DEFAULT_SERVER_URL: &str = "https://app.dantruong.cv";
 const GITHUB_REPO: &str = "nguyenngocdantruong/TrackingOrder";
 const POLL_INTERVAL_SECS: u64 = 90;
 
